@@ -1,0 +1,17 @@
+
+requests
+beautifulsoup4
+pdfplumber
+pandas
+pyarrow
+python-dotenv
+pydantic
+pydantic-settings
+sentence-transformers
+faiss-cpu
+fastapi
+uvicorn[standard]
+ollama
+streamlit
+pytest
+httpx

@@ -1,0 +1,24 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Database files
+*.db
+
+# Data directories
+data/raw/
+data/processed/
+
+# Vector database
+vectorstore/
+
+# Pytest cache
+.pytest_cache/
