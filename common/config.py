@@ -50,25 +50,32 @@ class Settings(BaseSettings):
     validate_urls_reachable: bool = False  # HEAD-check URLs (slow, polite)
     max_table_rows_in_chunk: int = 60
 
+
     # ------------------------------------------------------------ embeddings
-    embedding_backend: str = "sentence-transformers"  # or "hash" (offline/tests)
-    embedding_model: str = "BAAI/bge-small-en-v1.5"
+    embedding_backend: str = "sentence-transformers"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_batch_size: int = 64
 
     # -------------------------------------------------------------------- rag
+    llm_provider: str = "ollama"
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_model: str = "openai/gpt-oss-20b"
+
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3:instruct"
     ollama_num_ctx: int = 4096
     ollama_timeout_seconds: float = 300.0
     top_k: int = 5
-    fetch_k: int = 20  # candidate pool for MMR
+    fetch_k: int = 20
     use_mmr: bool = True
-    mmr_lambda: float = 0.6  # 1.0 = pure relevance, 0.0 = pure diversity
+    mmr_lambda: float = 0.6
     max_chunks_per_doc: int = 3
-    min_score: float = 0.0  # drop chunks below this cosine score (0 = off)
+    min_score: float = 0.0
     temperature: float = 0.1
     max_context_chars: int = 9000
-    api_url: str = "http://localhost:8000"  # used by the UI
+    api_url: str = "http://localhost:8000"
+
 
     @model_validator(mode="after")
     def _check(self) -> "Settings":

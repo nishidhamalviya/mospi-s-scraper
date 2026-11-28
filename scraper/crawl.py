@@ -48,17 +48,17 @@ def discover(
     max_items: int,
     stats: Counter,
 ) -> List[ListingItem]:
-    """Discover MoSPI publications through its JSON API."""
+    """Discover publications through the JSON API, with HTML fallback."""
 
     import html
     import re
-
     from urllib.parse import urljoin
 
     api_url = "https://www.mospi.gov.in/api/publications-reports/get-web-publications-report-list"
-
     items: List[ListingItem] = []
+    api_failed = False
 
+    # Try the JSON API first.
     for page in range(1, max_pages + 1):
         if len(items) >= max_items:
             break
@@ -80,11 +80,10 @@ def discover(
             result = json.loads(response.text())
 
             if result.get("status") != "success":
-                log.warning("api_request_unsuccessful", extra={"page": page})
+                api_failed = True
                 break
 
             records = result.get("data", [])
-
             if not records:
                 break
 
@@ -93,13 +92,11 @@ def discover(
                     re.sub(r"<[^>]+>", " ", record.get("title") or "")
                 ).strip()
 
-                date_raw = record.get("published_year")
                 if not title:
                     continue
 
                 for field in ("file_one", "file_two", "file_three"):
                     file_info = record.get(field)
-
                     if not isinstance(file_info, dict):
                         continue
 
@@ -116,7 +113,7 @@ def discover(
                         ListingItem(
                             url=file_url,
                             title=title,
-                            date_raw=date_raw,
+                            date_raw=record.get("published_year"),
                             is_file=True,
                         )
                     )
@@ -129,20 +126,69 @@ def discover(
 
             stats["listing_pages"] += 1
 
-            log.info(
-                "api_page_processed",
-                extra={"page": page, "items_found": len(items)}
-            )
-
         except Exception as exc:
-            log.exception(
-                "api_discovery_failed",
-                extra={"page": page, "error": str(exc)}
+            log.warning(
+                "api_discovery_failed_using_html_fallback",
+                extra={"page": page, "error": str(exc)},
             )
+            api_failed = True
             break
 
+    if items and not api_failed:
+        stats["items_found"] = len(items)
+        return items[:max_items]
+
+    # Fall back to HTML listing pages.
+    log.info("starting_html_discovery_fallback")
+
+    items = []
+    seen = set()
+
+    for seed in seeds:
+        current_url = seed
+
+        for page in range(1, max_pages + 1):
+            if len(items) >= max_items:
+                break
+
+            try:
+                response = client.get_html(current_url)
+                listing = parse_listing(
+                    response.text(),
+                    response.final_url,
+                    **settings_listing_args(settings),
+                )
+
+                stats["listing_pages"] += 1
+
+                for item in listing.items:
+                    if item.url not in seen:
+                        seen.add(item.url)
+                        items.append(item)
+
+                    if len(items) >= max_items:
+                        break
+
+                if len(items) >= max_items:
+                    break
+
+                if listing.next_url:
+                    current_url = listing.next_url
+                elif page < max_pages:
+                    param = settings.pagination_param or "page"
+                    current_url = _with_page_param(seed, param, page + 1)
+                else:
+                    break
+
+            except Exception as exc:
+                log.warning(
+                    "html_discovery_failed",
+                    extra={"url": current_url, "error": str(exc)},
+                )
+                break
+
     stats["items_found"] = len(items)
-    return items
+    return items[:max_items]
 
 
 
