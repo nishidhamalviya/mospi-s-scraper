@@ -30,7 +30,7 @@ make docker-parse
 make docker-etl                   # chunk + embed + index -> data/processed
 curl -X POST localhost:8000/ingest   # (or click "Rebuild index" in the UI) to hot-reload the index
 ```
-UI: http://localhost:8501 · API docs: http://localhost:8000/docs
+UI:  · API docs: 
 
 ### Local
 ```bash
