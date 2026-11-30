@@ -31,7 +31,7 @@ make docker-etl                   # chunk + embed + index -> data/processed
 curl -X POST localhost:8000/ingest   # (or click "Rebuild index" in the UI) to hot-reload the index
 ```
 UI:  · API docs: 
-
+(website vercel)
 ### Local
 ```bash
 make install && source .venv/bin/activate
