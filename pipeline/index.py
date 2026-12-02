@@ -1,4 +1,5 @@
-"""Embed chunks and build the vector index.   python -m pipeline.index"""
+
+"""Build a lightweight BM25 keyword index."""
 
 from __future__ import annotations
 
@@ -11,8 +12,7 @@ import pandas as pd
 
 from common.config import Settings, get_settings
 from common.logging import configure_logging, get_logger
-from rag.embeddings import get_embedder
-from rag.vectorstore import VectorIndex
+from rag.bm25 import BM25Index
 from scraper.normalize import sha256_bytes
 
 log = get_logger("pipeline.index")
@@ -20,25 +20,39 @@ log = get_logger("pipeline.index")
 
 def build_index(settings: Settings) -> Dict[str, Any]:
     chunks_path = settings.processed_dir / "chunks.parquet"
+
     if not chunks_path.exists():
-        raise FileNotFoundError(f"{chunks_path} not found - run `python -m pipeline.run` first")
+        raise FileNotFoundError(
+            f"{chunks_path} not found - run `python -m pipeline.run` first"
+        )
+
     chunks = pd.read_parquet(chunks_path)
+
     if chunks.empty:
         raise ValueError("no chunks to index")
-    embedder = get_embedder(settings)
-    texts = [f"{t}\n{c}" for t, c in zip(chunks["title"], chunks["text"])]  # title gives context
-    vectors = embedder.encode_documents(texts)
-    index = VectorIndex.build(vectors)
-    index.save(settings.index_dir)
+
+    texts = [
+        f"{title}\n{text}"
+        for title, text in zip(chunks["title"], chunks["text"])
+    ]
+
+    index = BM25Index(texts)
+    settings.index_dir.mkdir(parents=True, exist_ok=True)
+
+    index.save(settings.index_dir / "bm25.json")
+
     meta = {
         "n_chunks": int(len(chunks)),
-        "dim": int(vectors.shape[1]),
-        "backend": settings.embedding_backend,
-        "model": settings.embedding_model,
+        "backend": "bm25",
+        "model": "BM25",
         "chunks_sha256": sha256_bytes(chunks_path.read_bytes()),
         "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
-    (settings.index_dir / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+    (settings.index_dir / "meta.json").write_text(
+        json.dumps(meta, indent=2), encoding="utf-8"
+    )
+
     log.info("index_built", extra=meta)
     return meta
 

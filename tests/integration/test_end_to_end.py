@@ -91,7 +91,7 @@ def test_full_pipeline(env):
         "validation_report.json",
         "datasets/catalog.json",
         "index/meta.json",
-        "index/vectors.npy",
+        "index/bm25.json",
     ):
         assert (out / name).exists(), name
     catalog = json.loads((out / "datasets" / "catalog.json").read_text())
