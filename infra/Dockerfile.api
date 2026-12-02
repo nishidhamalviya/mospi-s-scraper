@@ -3,26 +3,17 @@ FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONPATH=/app \
-    HF_HOME=/root/.cache/huggingface
+    PYTHONPATH=/app
 
 WORKDIR /app
 
-# Install CPU-only PyTorch
-RUN pip install --no-cache-dir torch==2.4.1 \
-    --index-url https://download.pytorch.org/whl/cpu
-
-# Install Python dependencies
 COPY requirements-scraper.txt requirements-rag.txt ./
 RUN pip install --no-cache-dir -r requirements-rag.txt
 
-# Copy application source
 COPY common ./common
 COPY scraper ./scraper
 COPY pipeline ./pipeline
 COPY rag ./rag
-
-# Copy prebuilt RAG data and FAISS index
 COPY data/processed ./data/processed
 
 EXPOSE 8000

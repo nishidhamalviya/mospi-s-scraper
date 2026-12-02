@@ -1,8 +1,7 @@
 {
   "n_chunks": 821,
-  "dim": 384,
-  "backend": "sentence-transformers",
-  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "backend": "bm25",
+  "model": "BM25",
   "chunks_sha256": "a411617608f51656adc5293cfb9c902cdadc477fa821647481184b1eab82aa28",
-  "built_at": "2026-11-27T19:13:57+00:00"
+  "built_at": "2026-12-02T16:11:50+00:00"
 }
