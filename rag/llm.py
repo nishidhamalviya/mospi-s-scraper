@@ -89,7 +89,9 @@ class OllamaClient:
             data = response.json()
 
             if self.provider == "groq":
-                return str(data["choices"][0]["message"]["content"]).strip()
+                content = str(data["choices"][0]["message"]["content"]).strip()
+                
+                return content
 
             return str(data["message"]["content"]).strip()
 
