@@ -1,0 +1,28 @@
+# API image (also used by docker-compose's `pipeline` profile). ~170 MB RSS at runtime with the full index.
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app \
+    MALLOC_ARENA_MAX=2 \
+    PORT=8000
+
+WORKDIR /app
+
+COPY requirements-scraper.txt requirements-rag.txt ./
+RUN pip install --no-cache-dir -r requirements-rag.txt
+
+COPY common ./common
+COPY scraper ./scraper
+COPY pipeline ./pipeline
+COPY rag ./rag
+COPY main.py ./
+COPY data/processed ./data/processed
+
+# Fail the build (instead of the deploy) if the committed index is unusable; rebuild it if stale/legacy.
+RUN python -m pipeline.index --ensure
+
+EXPOSE 8000
+
+# Render injects $PORT (default 10000); docker-compose uses the 8000 default. One worker = one index copy.
+CMD ["sh", "-c", "exec uvicorn rag.api:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --proxy-headers --forwarded-allow-ips='*'"]

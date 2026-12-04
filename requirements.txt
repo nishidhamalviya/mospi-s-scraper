@@ -1,0 +1,5 @@
+# Production install (Render native Python runtime and infra/Dockerfile.api).
+# Deliberately lean: NO torch / sentence-transformers / faiss / streamlit / ollama - the API uses BM25 and
+# never imports them. Optional extras: requirements-ui.txt (Streamlit), requirements-vector.txt (legacy
+# FAISS/embeddings), requirements-dev.txt (tests + tooling).
+-r requirements-rag.txt

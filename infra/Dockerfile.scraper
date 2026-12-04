@@ -1,0 +1,9 @@
+# Light image: crawler + PDF parser only (no torch).
+FROM python:3.11-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app
+WORKDIR /app
+COPY requirements-scraper.txt .
+RUN pip install --no-cache-dir -r requirements-scraper.txt
+COPY common ./common
+COPY scraper ./scraper
+CMD ["python", "-m", "scraper.report"]

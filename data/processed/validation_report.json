@@ -1,0 +1,45 @@
+{
+  "input_rows": 100,
+  "valid_rows": 93,
+  "dropped": {
+    "duplicate_title_and_date": 7
+  },
+  "warnings": {},
+  "issues": [
+    {
+      "doc_id": "985152b9c25e6ff4",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    },
+    {
+      "doc_id": "e9fe7c65ee36ea51",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    },
+    {
+      "doc_id": "5b79e642f5ae5fdf",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    },
+    {
+      "doc_id": "bb4465ce15756bd3",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    },
+    {
+      "doc_id": "99036d5fa0bac4c2",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    },
+    {
+      "doc_id": "29bac042b01fa815",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    },
+    {
+      "doc_id": "10cfbb956f76f0ee",
+      "problem": "duplicate_title_and_date",
+      "action": "dropped"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+venv/
+.venv/
+.git/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+data/raw/
+data/mospi.db
+data/processed/index/*.tmp
+data/processed/index/index.faiss
+data/processed/index/vectors.npy
+data/processed/index/bm25.json
+mospi.html
+mospi.js

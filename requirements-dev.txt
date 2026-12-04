@@ -1,0 +1,10 @@
+-r requirements-rag.txt
+-r requirements-ui.txt
+pytest==8.3.3
+reportlab==4.2.5
+black==24.10.0
+isort==5.13.2
+mypy==1.12.0
+pandas-stubs
+types-python-dateutil
+# optional: playwright==1.47.0  (JS-rendered pages; then `playwright install chromium`)

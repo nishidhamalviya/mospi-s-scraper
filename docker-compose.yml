@@ -1,0 +1,69 @@
+# `docker compose up`            -> ollama (+ model pull), api, ui
+# `docker compose --profile tools run --rm scraper python -m scraper.crawl`   (on demand)
+# `docker compose --profile tools run --rm pipeline`                          (on demand)
+name: mospi-rag
+
+x-app-env: &app-env
+  env_file:
+    - path: .env
+      required: false
+  environment: &app-vars
+    DATA_DIR: /app/data
+    OLLAMA_BASE_URL: http://ollama:11434
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: ["ollama:/root/.ollama"]
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  ollama-pull:                      # one-shot: downloads the Llama 3 Instruct weights (~4.7 GB, first run only)
+    image: ollama/ollama:latest
+    depends_on:
+      ollama: { condition: service_healthy }
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["ollama", "pull", "${OLLAMA_MODEL:-llama3:instruct}"]
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: infra/Dockerfile.api }
+    <<: *app-env
+    ports: ["8000:8000"]
+    volumes: ["./data:/app/data", "hf_cache:/root/.cache/huggingface"]
+    depends_on:
+      ollama: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  ui:
+    build: { context: ., dockerfile: infra/Dockerfile.ui }
+    environment:
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on: [api]
+
+  scraper:                          # on demand
+    profiles: ["tools"]
+    build: { context: ., dockerfile: infra/Dockerfile.scraper }
+    <<: *app-env
+    volumes: ["./data:/app/data"]
+
+  pipeline:                         # on demand
+    profiles: ["tools"]
+    build: { context: ., dockerfile: infra/Dockerfile.api }
+    <<: *app-env
+    command: ["python", "-m", "pipeline.run"]
+    volumes: ["./data:/app/data", "hf_cache:/root/.cache/huggingface"]
+
+volumes:
+  ollama:
+  hf_cache:
