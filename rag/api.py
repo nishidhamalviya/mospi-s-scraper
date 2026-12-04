@@ -52,9 +52,11 @@ def get_service() -> RagService:
     with _lock:
         if _service is None:
             settings = get_settings()
-            _service = RagService(settings, Retriever(settings), OllamaClient(settings))
+            retriever = Retriever(settings)
+            retriever.reload()
+            llm = OllamaClient(settings)
+            _service = RagService(settings, retriever, llm)
         return _service
-
 
 @app.on_event("startup")
 def _startup() -> None:
@@ -63,15 +65,22 @@ def _startup() -> None:
 
 @app.get("/health")
 def health(svc: RagService = Depends(get_service)) -> Dict[str, Any]:
+    provider = svc.s.llm_provider.lower()
+    model = (
+        svc.s.groq_model
+        if provider == "groq"
+        else svc.s.ollama_model
+    )
+
     return {
         "status": "ok",
         "index_loaded": svc.retriever.loaded,
         "chunks": svc.retriever.size,
         "llm_ready": svc.llm.healthy(),
-        "model": svc.s.ollama_model,
-        "embedding_model": svc.s.embedding_model if svc.s.embedding_backend != "hash" else "hash",
+        "llm_provider": provider,
+        "model": model,
+        "retrieval_backend": "bm25",
     }
-
 
 @app.post("/ask", response_model=AskResponse)
 def ask(req: AskRequest, svc: RagService = Depends(get_service)) -> Any:
