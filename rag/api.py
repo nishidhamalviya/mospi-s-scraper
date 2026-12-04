@@ -52,9 +52,11 @@ def get_service() -> RagService:
     with _lock:
         if _service is None:
             settings = get_settings()
-            _service = RagService(settings, Retriever(settings), OllamaClient(settings))
+            retriever = Retriever(settings)
+            retriever.reload()
+            llm = OllamaClient(settings)
+            _service = RagService(settings, retriever, llm)
         return _service
-
 
 @app.on_event("startup")
 def _startup() -> None:

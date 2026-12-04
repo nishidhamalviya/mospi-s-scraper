@@ -57,7 +57,9 @@ class OllamaClient:
                 "model": self.s.groq_model,
                 "messages": messages,
                 "temperature": temperature,
-                "max_tokens": 384,
+                "max_completion_tokens": 1024,
+                "reasoning_effort": "low",
+                "include_reasoning": False,
                 "stream": stream,
             }
 
@@ -72,7 +74,6 @@ class OllamaClient:
                 "num_predict": 384,
             },
         }
-
     def chat(self, messages: List[Dict[str, str]], temperature: float) -> str:
         endpoint = (
             "/chat/completions"
