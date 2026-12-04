@@ -150,6 +150,7 @@ def health(svc: RagService = Depends(get_service)) -> Dict[str, Any]:
         "llm_provider": provider,
         "model": model,
         "retrieval_backend": "bm25",
+        "ingest_enabled": svc.s.ingest_allowed,
         "rss_mb": rss_mb(),
     }
 
@@ -256,6 +257,12 @@ def ingest(
 ) -> Any:
     """Rebuild the index from data/processed (or the whole ETL with full=true) and hot-reload it."""
     settings: Settings = svc.s
+    if not settings.ingest_allowed:
+        raise HTTPException(
+            501,
+            "ingest is disabled on this deployment (serverless: read-only filesystem). Rebuild the index "
+            "locally with `python -m pipeline.index`, commit data/processed/ and redeploy.",
+        )
     _check_ingest_token(settings, x_ingest_token, authorization)
     if not _ingest_lock.acquire(blocking=False):
         return JSONResponse({"status": "busy", "detail": "an ingest is already running"}, status_code=409)

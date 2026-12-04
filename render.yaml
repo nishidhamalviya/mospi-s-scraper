@@ -1,6 +1,6 @@
 # Render Blueprint (optional - the same settings can be entered in the dashboard).
-# Python version comes from .python-version (3.11); Render's default for new services is newer and the
-# pinned numpy/pyarrow wheels do not exist for it.
+# Python version comes from .python-version (3.12, shared with Vercel). Remove any PYTHON_VERSION env var in
+# the dashboard - it overrides .python-version.
 services:
   - type: web
     name: mospi-rag

@@ -1,5 +1,5 @@
 # API image (also used by docker-compose's `pipeline` profile). ~170 MB RSS at runtime with the full index.
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

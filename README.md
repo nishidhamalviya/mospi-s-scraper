@@ -52,8 +52,10 @@ make serve-ui                     # terminal 2
 
 ## Production deployment (Render, 512 MB)
 
-* **Python 3.11** is pinned in `.python-version` (Render's default is newer and the pinned numpy/pyarrow wheels
-  don't exist for it). Install with `pip install -r requirements.txt` - it is lean (no torch/FAISS/Streamlit).
+* **Python 3.12** everywhere: `.python-version`, `pyproject.toml` (`requires-python`), `uv.lock`, Dockerfiles.
+  Vercel only supports 3.12-3.14, and all pinned wheels exist for 3.12. Dependencies are declared twice on
+  purpose and kept identical by `tests/test_packaging.py`: `pyproject.toml` + `uv.lock` (Vercel; API runtime
+  only, ETL in the `etl` extra) and `requirements.txt` (Render; API + ETL so `/ingest` works).
 * **Build command:** `pip install -r requirements.txt && python -m pipeline.index --ensure`
   **Start command:** `uvicorn rag.api:app --host 0.0.0.0 --port $PORT --workers 1` - one worker; every worker
   is a separate process with its own copy of the index. **Health check path:** `/health`.
@@ -67,6 +69,15 @@ make serve-ui                     # terminal 2
 * **Status codes:** `/ask` returns 503 (index or LLM not configured), 429 + `Retry-After` (Groq rate limit -
   free tier is ~8K tokens/min), 504 (LLM timeout) and 502 only for real upstream LLM errors, always with a JSON
   `detail`. A 502 *without* a JSON body comes from Render's proxy (instance down/restarting), not this app.
+
+### Vercel (serverless)
+
+* Entrypoint `main.py` (`app`), declared in `pyproject.toml` `[tool.vercel] entrypoint = "main:app"`;
+  `vercel.json` sets `maxDuration` and keeps legacy index files, tests and raw data out of the bundle
+  (~170 MB of the 500 MB limit). Vercel installs from `uv.lock` - regenerate it with `uv lock` after
+  changing dependencies.
+* Env vars: `LLM_PROVIDER=groq`, `GROQ_API_KEY`, `GROQ_MODEL`. `POST /ingest` returns 501 on Vercel
+  (read-only filesystem): rebuild the index locally, commit `data/processed/`, redeploy.
 
 ## Repository layout
 ```

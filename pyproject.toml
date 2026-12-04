@@ -1,6 +1,52 @@
+# Single Python version for every target: Vercel supports 3.12-3.14 only, Render honours .python-version,
+# and all pinned wheels (numpy 1.26.4, pyarrow 17, pandas 2.2.3) exist for 3.12.
+[project]
+name = "mospi-rag"
+version = "1.1.0"
+description = "MoSPI scraper + BM25 RAG Q&A API"
+requires-python = ">=3.12,<3.13"
+# Runtime of the API (main:app). This is what Vercel installs (pyproject.toml + uv.lock).
+# Pins must match requirements-rag.txt / requirements-scraper.txt (enforced by tests/test_packaging.py).
+dependencies = [
+    "fastapi==0.115.0",
+    "uvicorn==0.31.0",
+    "httpx==0.27.2",
+    "numpy==1.26.4",
+    "pydantic==2.9.2",
+    "pydantic-settings==2.5.2",
+]
+
+[project.optional-dependencies]
+# ETL / index rebuild (POST /ingest, python -m pipeline.run|index). Render installs it via requirements.txt.
+etl = [
+    "beautifulsoup4==4.12.3",
+    "lxml==5.3.0",
+    "pdfplumber==0.11.4",
+    "python-dateutil==2.9.0.post0",
+    "pandas==2.2.3",
+    "pyarrow==17.0.0",
+]
+ui = ["streamlit==1.39.0"]
+dev = [
+    "pytest==8.3.3",
+    "reportlab==4.2.5",
+    "black==24.10.0",
+    "isort==5.13.2",
+    "mypy==1.12.0",
+    "pandas-stubs",
+    "types-python-dateutil",
+]
+
+# Not a distributable package: uv should install dependencies only.
+[tool.uv]
+package = false
+
+[tool.vercel]
+entrypoint = "main:app"
+
 [tool.black]
 line-length = 110
-target-version = ["py311"]
+target-version = ["py312"]
 
 [tool.isort]
 profile = "black"
@@ -12,7 +58,7 @@ pythonpath = ["."]
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = false

@@ -39,6 +39,20 @@ chunk, taking the API to ~1,000 MB RSS at startup; under a 512 MB limit it is OO
 - `pipeline.run` errors clearly when `mospi.db` is missing; writes Parquet with 2,000-row groups.
 
 ## Deployment
-- `.python-version` = 3.11 (Render's default is now 3.14; pinned numpy 1.26.4/pyarrow 17 have no wheels).
+- `.python-version` pinned (now 3.12 - see the Vercel section below).
 - `requirements.txt` is the lean production set; `render.yaml` blueprint; Dockerfile binds `$PORT`, one worker,
   checks/rebuilds the index at build time; `.gitignore` no longer ignores `data/processed/`.
+
+# Vercel packaging fixes (2026-12-04, branch fix/render-memory-v2)
+
+Root cause of `ModuleNotFoundError: No module named 'fastapi'` on Vercel: Vercel installs from
+`pyproject.toml` + `uv.lock`, but `pyproject.toml` had no `[project]` table and `uv.lock` listed no packages,
+so only `vercel_runtime` was bundled (reproduced with `vercel build`).
+
+- `pyproject.toml`: `[project]` with `requires-python = ">=3.12,<3.13"`, the API runtime pins as
+  `dependencies`, `etl` / `ui` / `dev` extras, `[tool.uv] package = false`, `[tool.vercel] entrypoint`.
+- `uv.lock`: regenerated (`==3.12.*`, 78 packages, FastAPI 0.115.0; no torch/FAISS/sentence-transformers).
+- Python 3.12 everywhere (`.python-version`, pyproject, uv.lock, all Dockerfiles, black/mypy targets).
+- `vercel.json` / `.vercelignore`: `maxDuration` 60 s, legacy index files/tests/raw data excluded.
+- `/ingest` returns 501 on Vercel (auto-detected via `VERCEL`; override with `INGEST_ENABLED`).
+- `tests/test_packaging.py`: keeps Python version, pins and lockfile consistent.

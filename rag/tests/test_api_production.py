@@ -136,3 +136,12 @@ def test_ingest_full_without_database_and_busy(tmp_path):
         assert c.post("/ingest", json={}, headers=h).status_code == 409
     finally:
         api._ingest_lock.release()
+
+
+def test_ingest_returns_501_on_vercel(tmp_path, monkeypatch):
+    monkeypatch.setenv("VERCEL", "1")
+    s = _tiny_data(tmp_path)
+    c = make_client(RagService(s, Retriever(s), FakeLLM()))
+    r = c.post("/ingest", json={}, headers={"X-Ingest-Token": "s3cret"})
+    assert r.status_code == 501 and "serverless" in r.json()["detail"]
+    assert c.get("/health").json()["ingest_enabled"] is False

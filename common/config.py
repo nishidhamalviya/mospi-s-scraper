@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import List, Optional
@@ -86,6 +87,14 @@ class Settings(BaseSettings):
     # ----------------------------------------------------------------- ingest
     ingest_token: str = ""  # if set, POST /ingest requires header X-Ingest-Token (or Bearer) = this value
     ingest_timeout_seconds: float = 900.0
+    # None = auto: disabled on Vercel (read-only filesystem, no ETL deps), enabled elsewhere (Render, local)
+    ingest_enabled: Optional[bool] = None
+
+    @property
+    def ingest_allowed(self) -> bool:
+        if self.ingest_enabled is not None:
+            return self.ingest_enabled
+        return not os.environ.get("VERCEL")
 
     @model_validator(mode="after")
     def _check(self) -> "Settings":
