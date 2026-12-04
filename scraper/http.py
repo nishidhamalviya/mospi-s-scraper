@@ -234,9 +234,7 @@ class PoliteClient:
                 last_status = None
 
             if attempt < self.s.max_retries:
-                backoff = retry_after or (
-                    self.s.backoff_base_seconds * (2**attempt) + random.random()
-                )
+                backoff = retry_after or (self.s.backoff_base_seconds * (2**attempt) + random.random())
                 time.sleep(backoff)
 
         raise FetchError(url, last_status, last_reason)

@@ -27,7 +27,7 @@ def build_messages(
     used: List[RetrievedChunk] = []
     total = 0
     for i, c in enumerate(chunks, start=1):
-        loc = f", page {c.page}" if c.page and c.source_type == "pdf" else ""
+        loc = f", page {c.page}" if c.page and c.source_type in ("pdf", "table") else ""
         block = f"[{i}] Title: {c.title}\nURL: {c.url}\nDate: {c.date_published or 'n/a'}{loc}\n{c.text}"
         if used and total + len(block) > max_chars:
             break
@@ -49,11 +49,18 @@ def is_not_found(answer: str) -> bool:
 
 
 def format_citations(chunks: Sequence[RetrievedChunk], snippet_chars: int = 320) -> List[Dict[str, Any]]:
-    """One citation per document (first/best chunk wins); order = retrieval order."""
+    """One citation per document (first/best chunk wins); order = retrieval order.
+
+    ``pages`` lists the PDF pages of every chunk that was put in the prompt for that document, so a reader
+    can verify a figure in the source file.
+    """
     seen: Dict[str, Dict[str, Any]] = {}
     for c in chunks:
+        page = c.page if c.page and c.source_type in ("pdf", "table") else None
         if c.doc_id in seen:
             seen[c.doc_id]["chunk_ids"].append(c.chunk_id)
+            if page is not None and page not in seen[c.doc_id]["pages"]:
+                seen[c.doc_id]["pages"].append(page)
             continue
         snippet = c.text if len(c.text) <= snippet_chars else c.text[:snippet_chars].rsplit(" ", 1)[0] + "..."
         seen[c.doc_id] = {
@@ -64,5 +71,6 @@ def format_citations(chunks: Sequence[RetrievedChunk], snippet_chars: int = 320)
             "score": round(c.score, 4),
             "snippet": snippet,
             "chunk_ids": [c.chunk_id],
+            "pages": [] if page is None else [page],
         }
     return list(seen.values())

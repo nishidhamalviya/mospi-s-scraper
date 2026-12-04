@@ -1,7 +1,14 @@
 {
-  "n_chunks": 19674,
   "backend": "bm25",
   "model": "BM25",
+  "format": 2,
+  "dir": "bm25-20261204T142323473136-5963fc4d",
+  "n_chunks": 19674,
+  "n_documents": 89,
+  "n_terms": 163801,
+  "n_postings": 3831472,
+  "k1": 1.5,
+  "b": 0.75,
   "chunks_sha256": "5963fc4d7c4c36a7a1f3316da126b0723fc3fe9b6b8d54e9ba0b582fff99f85f",
-  "built_at": "2026-12-04T13:02:28+00:00"
+  "built_at": "2026-12-04T14:23:29+00:00"
 }

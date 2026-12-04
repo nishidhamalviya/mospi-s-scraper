@@ -9,7 +9,7 @@ import numpy as np
 
 faiss: Any
 try:  # faiss-cpu is optional at import time so tests/CI can run without it
-    import faiss
+    import faiss  # type: ignore[no-redef]
 except ImportError:  # pragma: no cover
     faiss = None
 

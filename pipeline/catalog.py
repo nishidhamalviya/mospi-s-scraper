@@ -9,7 +9,7 @@ from typing import Any, Dict, Iterable
 
 import pandas as pd
 
-from scraper.normalize import sha256_bytes
+from common.hashing import sha256_file
 
 
 def _counts(series: pd.Series) -> Dict[str, int]:
@@ -24,10 +24,12 @@ def manifest(paths: Iterable[Path], root: Path) -> list:
         entry: Dict[str, Any] = {
             "path": p.relative_to(root).as_posix(),
             "bytes": p.stat().st_size,
-            "sha256": sha256_bytes(p.read_bytes()),
+            "sha256": sha256_file(p),  # streamed: mospi.db / chunks.parquet can be large
         }
         if p.suffix == ".parquet":
-            entry["rows"] = int(len(pd.read_parquet(p)))
+            import pyarrow.parquet as pq
+
+            entry["rows"] = int(pq.ParquetFile(p).metadata.num_rows)  # no need to load the data
         out.append(entry)
     return out
 
