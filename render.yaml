@@ -1,0 +1,25 @@
+# Render Blueprint (optional - the same settings can be entered in the dashboard).
+# Python version comes from .python-version (3.11); Render's default for new services is newer and the
+# pinned numpy/pyarrow wheels do not exist for it.
+services:
+  - type: web
+    name: mospi-rag
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m pipeline.index --ensure
+    startCommand: uvicorn rag.api:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips='*'
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false          # set the secret in the dashboard; never commit it
+      - key: INGEST_TOKEN
+        generateValue: true  # required header for POST /ingest
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: WEB_CONCURRENCY
+        value: "1"

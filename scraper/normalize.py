@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Iterable, Optional
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
@@ -21,10 +21,12 @@ _MONTH_DAY_YEAR = re.compile(r"\b[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}\b")
 _TRACKING_PARAMS = {"utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "fbclid"}
 
 
-def clean_text(value: Optional[str]) -> str:
-    """Collapse whitespace, strip zero-width chars and NBSP."""
-    if not value:
+def clean_text(value: Optional[object]) -> str:
+    """Collapse whitespace, strip zero-width chars and NBSP. Non-strings (e.g. an int year) are str()-ed."""
+    if value is None or value == "":
         return ""
+    if not isinstance(value, str):
+        value = str(value)
     value = value.replace("\xa0", " ").translate(_ZERO_WIDTH)
     return _WS.sub(" ", value).strip()
 
@@ -33,7 +35,7 @@ def _valid(d: date) -> bool:
     return 1950 <= d.year <= date.today().year + 1
 
 
-def parse_date(raw: Optional[str]) -> Optional[str]:
+def parse_date(raw: Optional[object]) -> Optional[str]:
     """Find the first plausible date in `raw` and return it as ISO YYYY-MM-DD.
 
     Numeric dates are read day-first (Indian convention). ISO dates are parsed
@@ -149,4 +151,4 @@ def fingerprint(
 
 
 def now_iso() -> str:
-    return datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    return datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None).isoformat() + "Z"

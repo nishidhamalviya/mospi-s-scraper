@@ -91,9 +91,12 @@ def test_full_pipeline(env):
         "validation_report.json",
         "datasets/catalog.json",
         "index/meta.json",
-        "index/bm25.json",
     ):
         assert (out / name).exists(), name
+    meta = json.loads((out / "index" / "meta.json").read_text())
+    assert meta["format"] == 2 and meta["n_chunks"] == result["chunks"]
+    for name in ("postings.npz", "vocab.txt", "docmap.npy", "chunks.sqlite"):
+        assert (out / "index" / meta["dir"] / name).exists(), name
     catalog = json.loads((out / "datasets" / "catalog.json").read_text())
     assert catalog["counts"]["documents"] == 4
     assert catalog["documents_by_month"]["2025-11"] >= 1

@@ -6,9 +6,8 @@ python -m scraper.crawl --seed-url https://www.mospi.gov.in/publications-reports
 from __future__ import annotations
 
 import argparse
-import sys
 import json
-from typing import List
+import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -21,6 +20,7 @@ from scraper.db import Database
 from scraper.http import FetchError, PoliteClient
 from scraper.models import Document, ListingItem
 from scraper.normalize import (
+    clean_text,
     document_id,
     fingerprint,
     infer_subject,
@@ -43,7 +43,7 @@ def _with_page_param(url: str, param: str, page: int) -> str:
 def discover(
     settings: Settings,
     client: PoliteClient,
-    seeds: List[str],
+    seeds: Sequence[str],
     max_pages: int,
     max_items: int,
     stats: Counter,
@@ -56,6 +56,7 @@ def discover(
 
     api_url = "https://www.mospi.gov.in/api/publications-reports/get-web-publications-report-list"
     items: List[ListingItem] = []
+    api_seen: set = set()
     api_failed = False
 
     # Try the JSON API first.
@@ -86,11 +87,10 @@ def discover(
             records = result.get("data", [])
             if not records:
                 break
+            found_before = len(items)
 
             for record in records:
-                title = html.unescape(
-                    re.sub(r"<[^>]+>", " ", record.get("title") or "")
-                ).strip()
+                title = clean_text(html.unescape(re.sub(r"<[^>]+>", " ", str(record.get("title") or ""))))
 
                 if not title:
                     continue
@@ -104,16 +104,19 @@ def discover(
                     if not path:
                         continue
 
-                    file_url = urljoin(
-                        "https://www.mospi.gov.in/",
-                        path.lstrip("/")
-                    )
+                    file_url = urljoin("https://www.mospi.gov.in/", str(path).lstrip("/"))
+                    if file_url in api_seen:
+                        continue
+                    api_seen.add(file_url)
 
                     items.append(
                         ListingItem(
                             url=file_url,
                             title=title,
-                            date_raw=record.get("published_year"),
+                            # the API returns the year as a number on some records
+                            date_raw=(
+                                str(record["published_year"]) if record.get("published_year") else None
+                            ),
                             is_file=True,
                         )
                     )
@@ -125,6 +128,8 @@ def discover(
                     break
 
             stats["listing_pages"] += 1
+            if len(items) == found_before:  # API ignored page_no / repeated a page: stop paging
+                break
 
         except Exception as exc:
             log.warning(
@@ -189,7 +194,6 @@ def discover(
 
     stats["items_found"] = len(items)
     return items[:max_items]
-
 
 
 def _build_document(
@@ -266,8 +270,17 @@ def crawl(
     stats: Counter = Counter()
     run_id = db.start_run("crawl")
     items = discover(settings, client, seeds, max_pages, max_items, stats)
+
+    def safe(item: ListingItem) -> str:
+        # one malformed page must not abort the whole run (and leave the run record unfinished)
+        try:
+            return process_item(item, settings, client, db)
+        except Exception as exc:  # noqa: BLE001
+            log.exception("item_failed", extra={"url": item.url, "error": str(exc)})
+            return "error"
+
     with ThreadPoolExecutor(max_workers=max(1, settings.concurrency)) as pool:
-        for status in pool.map(lambda i: process_item(i, settings, client, db), items):
+        for status in pool.map(safe, items):
             stats["errors" if status == "error" else status] += 1
     result = dict(stats)
     db.finish_run(run_id, result)

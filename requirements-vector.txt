@@ -1,0 +1,4 @@
+# OPTIONAL legacy dense-vector stack (rag/embeddings.py, rag/vectorstore.py). Not used by the API and far
+# too large for a 512 MB instance. Install only for local experiments.
+sentence-transformers
+faiss-cpu

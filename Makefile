@@ -14,14 +14,14 @@ parse:              ## download PDFs, extract text + tables
 	$(PY) -m scraper.parse
 report:             ## run summary
 	$(PY) -m scraper.report
-etl:                ## validate -> parquet -> chunks -> catalog -> vector index
+etl:                ## validate -> parquet -> chunks -> catalog -> BM25 index
 	$(PY) -m pipeline.run
-index:              ## (re)build only the vector index from data/processed/chunks.parquet
+index:              ## (re)build only the BM25 index from data/processed/chunks.parquet
 	$(PY) -m pipeline.index
 demo: crawl parse etl report
 
 serve-api:
-	uvicorn rag.api:app --host 0.0.0.0 --port 8000
+	uvicorn rag.api:app --host 0.0.0.0 --port 8000 --workers 1
 serve-ui:
 	API_URL=http://localhost:8000 streamlit run rag/ui/app.py
 

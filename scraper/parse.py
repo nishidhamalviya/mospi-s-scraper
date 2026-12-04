@@ -34,17 +34,22 @@ def extract_pdf(path: Path, max_tables: int = 5) -> PdfExtract:
     texts: List[str] = []
     tables: List[TableData] = []
     with pdfplumber.open(path) as pdf:
+        n_pages = len(pdf.pages)
         for number, page in enumerate(pdf.pages, start=1):
-            texts.append(page.extract_text() or "")
-            if len(tables) >= max_tables:
-                continue
-            for raw in page.extract_tables():
-                rows = clean_table(raw)
-                if len(rows) >= 2 and max(len(r) for r in rows) >= 2:
-                    tables.append(TableData(page=number, rows=rows))
-                    if len(tables) >= max_tables:
-                        break
-        return PdfExtract(pages=len(pdf.pages), text="\f".join(texts), tables=tables)
+            try:
+                texts.append(page.extract_text() or "")
+                if len(tables) < max_tables:
+                    for raw in page.extract_tables():
+                        rows = clean_table(raw)
+                        if len(rows) >= 2 and max(len(r) for r in rows) >= 2:
+                            tables.append(TableData(page=number, rows=rows))
+                            if len(tables) >= max_tables:
+                                break
+            finally:
+                # pdfplumber caches every parsed page's layout objects on the document; without this a
+                # several-hundred-page MoSPI report grows to hundreds of MB during extraction
+                page.close()
+        return PdfExtract(pages=n_pages, text="\f".join(texts), tables=tables)
 
 
 def _rel(settings: Settings, path: Path) -> str:

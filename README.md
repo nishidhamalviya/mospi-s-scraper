@@ -50,6 +50,24 @@ make serve-ui                     # terminal 2
 | `make index` | rebuild only the vector index |
 | `make test` · `make lint` · `make typecheck` | pytest · black+isort · mypy |
 
+## Production deployment (Render, 512 MB)
+
+* **Python 3.11** is pinned in `.python-version` (Render's default is newer and the pinned numpy/pyarrow wheels
+  don't exist for it). Install with `pip install -r requirements.txt` - it is lean (no torch/FAISS/Streamlit).
+* **Build command:** `pip install -r requirements.txt && python -m pipeline.index --ensure`
+  **Start command:** `uvicorn rag.api:app --host 0.0.0.0 --port $PORT --workers 1` - one worker; every worker
+  is a separate process with its own copy of the index. **Health check path:** `/health`.
+* **Env vars:** `LLM_PROVIDER=groq`, `GROQ_API_KEY` (secret), `GROQ_MODEL=openai/gpt-oss-20b`, `INGEST_TOKEN`
+  (required header `X-Ingest-Token` for `POST /ingest`), `MALLOC_ARENA_MAX=2`. `render.yaml` has the same.
+* **Memory (measured on the 19,674-chunk corpus):** ~135 MB RSS serving; ~390 MB peak while `/ingest`
+  rebuilds (the rebuild runs in a child process, so the API's memory is unchanged afterwards).
+* **Index layout:** `data/processed/index/meta.json` points at a versioned `bm25-*/` directory holding the
+  BM25 postings (NumPy), the vocabulary and `chunks.sqlite` (chunk text + citation metadata). Rebuild with
+  `python -m pipeline.index` after changing `chunks.parquet`, and commit `data/processed/`.
+* **Status codes:** `/ask` returns 503 (index or LLM not configured), 429 + `Retry-After` (Groq rate limit -
+  free tier is ~8K tokens/min), 504 (LLM timeout) and 502 only for real upstream LLM errors, always with a JSON
+  `detail`. A 502 *without* a JSON body comes from Render's proxy (instance down/restarting), not this app.
+
 ## Repository layout
 ```
 scraper/    models, http (polite client), parsers (listing/detail), normalize, db, crawl, parse, report

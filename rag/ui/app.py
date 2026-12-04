@@ -23,12 +23,18 @@ with st.sidebar:
     st.divider()
     try:
         h = httpx.get(f"{API_URL}/health", timeout=3).json()
-        st.success(f"API ok - {h['chunks']} chunks indexed")
+        st.success(f"API {h.get('status', 'ok')} - {h['chunks']} chunks indexed")
         st.write("LLM:", "ready" if h["llm_ready"] else "model not ready (is it still downloading?)")
     except Exception:  # noqa: BLE001
         st.error("API unreachable")
     if st.button("Rebuild index"):
-        r = httpx.post(f"{API_URL}/ingest", json={"full": False}, timeout=600)
+        token = os.getenv("INGEST_TOKEN", "")
+        r = httpx.post(
+            f"{API_URL}/ingest",
+            json={"full": False},
+            headers={"X-Ingest-Token": token} if token else {},
+            timeout=900,
+        )
         st.write(r.json())
 
 if "history" not in st.session_state:
@@ -40,7 +46,12 @@ def render_sources(citations: List[Dict[str, Any]]) -> None:
         return
     st.markdown("**Sources**")
     for c in citations:
-        st.markdown(f"- [{c['title']}]({c['url']})" + (f" - {c['date']}" if c.get("date") else ""))
+        pages = ", ".join(str(p) for p in c.get("pages") or [])
+        st.markdown(
+            f"- [{c['title']}]({c['url']})"
+            + (f" - {c['date']}" if c.get("date") else "")
+            + (f" (p. {pages})" if pages else "")
+        )
         if show_snippets:
             with st.expander(f"Snippet (score {c['score']})"):
                 st.write(c["snippet"])

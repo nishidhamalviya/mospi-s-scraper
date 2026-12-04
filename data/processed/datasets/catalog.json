@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-04T12:38:30+00:00",
+  "counts": {
+    "documents": 93,
+    "files": 93,
+    "tables": 425,
+    "chunks": 19674
+  },
+  "documents_by_category": {
+    "publication": 80,
+    "survey_report": 13
+  },
+  "documents_by_subject": {
+    "agriculture": 2,
+    "consumer_prices": 3,
+    "gender_social": 1,
+    "general": 28,
+    "industry": 6,
+    "infrastructure_projects": 16,
+    "labour": 17,
+    "national_accounts": 2,
+    "sdg_environment": 9,
+    "services_enterprises": 9
+  },
+  "documents_by_year": {
+    "1970": 1,
+    "1987": 1,
+    "1998": 1,
+    "2004": 1,
+    "2005": 1,
+    "2022": 1,
+    "2025": 7,
+    "2026": 80
+  },
+  "documents_by_month": {
+    "1970-12": 1,
+    "1987-12": 1,
+    "1998-12": 1,
+    "2004-09": 1,
+    "2005-10": 1,
+    "2022-04": 1,
+    "2025-11": 3,
+    "2025-12": 4,
+    "2026-01": 4,
+    "2026-02": 12,
+    "2026-03": 9,
+    "2026-04": 5,
+    "2026-05": 6,
+    "2026-06": 12,
+    "2026-07": 7,
+    "2026-08": 5,
+    "2026-09": 7,
+    "2026-10": 6,
+    "2026-11": 7
+  },
+  "files_by_type": {
+    "pdf": 92,
+    "xlsx": 1
+  },
+  "files_by_status": {
+    "done": 92,
+    "skipped": 1
+  },
+  "chunks_by_source_type": {
+    "pdf": 19179,
+    "table": 495
+  },
+  "validation": {
+    "input_rows": 100,
+    "valid_rows": 93,
+    "dropped": {
+      "duplicate_title_and_date": 7
+    },
+    "warnings": {}
+  },
+  "manifest": [
+    {
+      "path": "processed/documents.parquet",
+      "bytes": 36782,
+      "sha256": "2d6345f9082e2a5ce1a3c0a8278de9a5905446d3e3e7edd1f912c659f30e29c7",
+      "rows": 93
+    },
+    {
+      "path": "processed/files.parquet",
+      "bytes": 38676,
+      "sha256": "babb57af88aacf1d351d1f598782f3f376ed0f44f6ceb6ea0b9dc7217a75e9cd",
+      "rows": 93
+    },
+    {
+      "path": "processed/tables.parquet",
+      "bytes": 225678,
+      "sha256": "96bb6377761fe243a6435ab34fcc3d5e4be7ec62ef425b9ab6c842156091c165",
+      "rows": 425
+    },
+    {
+      "path": "processed/chunks.parquet",
+      "bytes": 15238663,
+      "sha256": "5963fc4d7c4c36a7a1f3316da126b0723fc3fe9b6b8d54e9ba0b582fff99f85f",
+      "rows": 19674
+    },
+    {
+      "path": "processed/validation_report.json",
+      "bytes": 1017,
+      "sha256": "a556fc5eaf74fe9db3e325971bb798c65fe2f989e2754590ab43b1fef2e9257a"
+    },
+    {
+      "path": "mospi.db",
+      "bytes": 958464,
+      "sha256": "5d75c243318141a676570530213f09ec613d97bf09185dbeebcaf5702ae21b2f"
+    }
+  ]
+}

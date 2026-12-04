@@ -13,9 +13,10 @@ venv/
 # Database files
 *.db
 
-# Data directories
+# Data directories (data/processed IS committed: Render serves it)
 data/raw/
-data/processed/
+data/processed/index/*.tmp/
+data/processed/index/meta.json.tmp
 
 # Vector database
 vectorstore/

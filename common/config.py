@@ -50,7 +50,6 @@ class Settings(BaseSettings):
     validate_urls_reachable: bool = False  # HEAD-check URLs (slow, polite)
     max_table_rows_in_chunk: int = 60
 
-
     # ------------------------------------------------------------ embeddings
     embedding_backend: str = "sentence-transformers"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
@@ -61,11 +60,19 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
     groq_model: str = "openai/gpt-oss-20b"
+    groq_timeout_seconds: float = 60.0
+    # gpt-oss reasoning tokens count against this budget; Groq free tier is ~8K tokens/minute in total
+    groq_max_completion_tokens: int = 1024
+    groq_reasoning_effort: str = "low"  # only sent to gpt-oss models
+    llm_max_retries: int = 2  # retries on 429/5xx/timeouts (never after streaming has started)
+    llm_retry_max_wait_seconds: float = 10.0  # longer Retry-After -> return 429 to the caller instead
+    llm_health_cache_seconds: float = 300.0  # /health never calls the LLM provider more often than this
 
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3:instruct"
     ollama_num_ctx: int = 4096
     ollama_timeout_seconds: float = 300.0
+    ollama_num_predict: int = 384
     top_k: int = 5
     fetch_k: int = 20
     use_mmr: bool = True
@@ -76,11 +83,16 @@ class Settings(BaseSettings):
     max_context_chars: int = 9000
     api_url: str = "http://localhost:8000"
 
+    # ----------------------------------------------------------------- ingest
+    ingest_token: str = ""  # if set, POST /ingest requires header X-Ingest-Token (or Bearer) = this value
+    ingest_timeout_seconds: float = 900.0
 
     @model_validator(mode="after")
     def _check(self) -> "Settings":
         if self.chunk_overlap >= self.chunk_tokens:
             raise ValueError("CHUNK_OVERLAP must be smaller than CHUNK_TOKENS")
+        if self.groq_max_completion_tokens < 64:
+            raise ValueError("GROQ_MAX_COMPLETION_TOKENS must be at least 64")
         return self
 
     # ------------------------------------------------------------- derived
