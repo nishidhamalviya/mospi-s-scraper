@@ -11,10 +11,14 @@ from typing import Optional
 
 def rss_mb() -> Optional[float]:
     """Resident set size of this process in MB (Linux /proc; None elsewhere)."""
+    if not sys.platform.startswith("linux"):
+        return None
+
     try:
         with open(f"/proc/{os.getpid()}/statm", "rb") as fh:
             pages = int(fh.read().split()[1])
-        return round(pages * os.sysconf("SC_PAGE_SIZE") / 2**20, 1)
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        return round(pages * page_size / 2**20, 1)
     except (OSError, ValueError, AttributeError, IndexError):
         return None
 
