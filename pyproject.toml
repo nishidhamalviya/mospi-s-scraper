@@ -1,6 +1,47 @@
+
+[project]
+name = "mospi-rag"
+version = "1.1.0"
+description = "MoSPI scraper + BM25 RAG Q&A API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.115.0",
+    "uvicorn==0.31.0",
+    "httpx==0.27.2",
+    "numpy==1.26.4",
+    "pydantic==2.9.2",
+    "pydantic-settings==2.5.2",
+]
+
+[project.optional-dependencies]
+etl = [
+    "beautifulsoup4==4.12.3",
+    "lxml==5.3.0",
+    "pdfplumber==0.11.4",
+    "python-dateutil==2.9.0.post0",
+    "pandas==2.2.3",
+    "pyarrow==17.0.0",
+]
+ui = ["streamlit==1.39.0"]
+dev = [
+    "pytest==8.3.3",
+    "reportlab==4.2.5",
+    "black==24.10.0",
+    "isort==5.13.2",
+    "mypy==1.12.0",
+    "pandas-stubs",
+    "types-python-dateutil",
+]
+
+[tool.uv]
+package = false
+
+[tool.vercel]
+entrypoint = "main:app"
+
 [tool.black]
 line-length = 110
-target-version = ["py311"]
+target-version = ["py312"]
 
 [tool.isort]
 profile = "black"
@@ -12,7 +53,7 @@ pythonpath = ["."]
 filterwarnings = ["ignore::DeprecationWarning"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = false
