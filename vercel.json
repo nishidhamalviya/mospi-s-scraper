@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "main.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{data/raw/**,data/mospi.db,data/processed/index/bm25.json,data/processed/index/index.faiss,data/processed/index/vectors.npy,data/processed/index/*.tmp/**,**/tests/**,tests/**,scripts/**,infra/**,mospi.html,mospi.js,rag/ui/**}"
+    }
+  }
+}
+
