@@ -1,7 +1,7 @@
 [project]
 name = "mospi-rag"
 version = "0.1.0"
-requires-python = ">=3.11,<3.12"
+requires-python = "~=3.12.0"
 dependencies = [
     "fastapi==0.115.0",
     "uvicorn==0.31.0",
@@ -30,3 +30,4 @@ ignore_missing_imports = true
 check_untyped_defs = true
 warn_unused_ignores = false
 exclude = ["rag/ui/", "/tests/", "^tests/"]
+
